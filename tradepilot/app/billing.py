@@ -35,8 +35,8 @@ PLANS: dict[str, dict[str, Any]] = {
         "test": False,
     },
     "self_test": {
-        "subject": "TradePilot 支付链路自测单（¥0.01，不含订阅权益）",
-        "price": 0.01,
+        "subject": "TradePilot 支付链路自测单（¥1.00，不含订阅权益）",
+        "price": 1.00,
         "daily_limit": None,
         "period_days": None,
         "test": True,

@@ -64,7 +64,7 @@ class TestVerifyPaymentScript(unittest.TestCase):
 
     def test_setup_writes_state_and_prints_pay_url(self):
         order = {"out_trade_no": "TP202612010001", "plan": "self_test",
-                 "amount": 0.01, "subject": "自测单", "test": True,
+                 "amount": 1.00, "subject": "自测单", "test": True,
                  "pay_url": f"{self.BASE}/pay/TP202612010001"}
 
         def handler(request: httpx.Request) -> httpx.Response:
@@ -82,7 +82,7 @@ class TestVerifyPaymentScript(unittest.TestCase):
         self.assertEqual(code, vp.EXIT_OK)
         state = json.loads(self.state_file.read_text(encoding="utf-8"))
         self.assertEqual(state["out_trade_no"], "TP202612010001")
-        self.assertEqual(state["amount"], 0.01)
+        self.assertEqual(state["amount"], 1.00)
         self.assertEqual(state["base"], self.BASE)
         self.assertEqual(state["quota_before"], {"limited": True, "limit": 100})
         self.assertIn(order["pay_url"], out)
@@ -113,7 +113,7 @@ class TestVerifyPaymentScript(unittest.TestCase):
         self.state_file.parent.mkdir(parents=True, exist_ok=True)
         self.state_file.write_text(json.dumps({
             "base": self.BASE, "email": "pay-selftest-1@selftest.tradepilot.local",
-            "password": "pw", "out_trade_no": "TP1", "amount": 0.01}), "utf-8")
+            "password": "pw", "out_trade_no": "TP1", "amount": 1.00}), "utf-8")
 
         def handler(request: httpx.Request) -> httpx.Response:
             if request.url.path == "/api/auth/login":
@@ -133,10 +133,10 @@ class TestVerifyPaymentScript(unittest.TestCase):
         self.state_file.parent.mkdir(parents=True, exist_ok=True)
         self.state_file.write_text(json.dumps({
             "base": self.BASE, "email": "pay-selftest-2@selftest.tradepilot.local",
-            "password": "pw", "out_trade_no": "TP2", "amount": 0.01,
+            "password": "pw", "out_trade_no": "TP2", "amount": 1.00,
             "quota_before": {"limited": True, "limit": 100}}), "utf-8")
         order = {"out_trade_no": "TP2", "status": "PAID", "plan": "self_test",
-                 "amount": 0.01, "test": True, "trade_no": "ALIPAY2026120100001",
+                 "amount": 1.00, "test": True, "trade_no": "ALIPAY2026120100001",
                  "via": "query"}
         calls = {"sync": 0}
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""支付链路线上自测工具（真实下 ¥0.01 自测单 → 线上付款 → 对账核验）。
+"""支付链路线上自测工具（真实下 ¥1.00 自测单 → 线上付款 → 对账核验）。
 
 为什么需要它：11-26 支付宝电脑网站支付已上线（双入口 health billing=true），
 但自测单记录此前因魔搭重建丢库已失——"支付能用"目前只有代码与单测支撑，
@@ -7,10 +7,14 @@
 就能做完（与 verify_shopify.py 同一范式：脚本只做引导与核验，付钱这一步
 必须真人在浏览器完成）。
 
+为什么自测单价是 ¥1.00 而不是 ¥0.01：2026-12-01 实测，¥0.01 微额 + 短时
+多次扫描会触发支付宝风控把付款账户额度清零（连中两个账户）。另注意
+"付款人与收款人不能相同"：商户号是本人的，**必须用他人账户代付**。
+
 两段式用法：
   1) python scripts/verify_payment.py setup --base https://<线上域名>
-     → 注册专属自测账号、下 self_test 套餐单（¥0.01，不含订阅权益），
-       打印应用内支付页地址；浏览器打开完成付款。
+     → 注册专属自测账号、下 self_test 套餐单（¥1.00，不含订阅权益），
+       打印应用内支付页地址；浏览器打开完成付款（他人账户，只扫一次）。
   2) python scripts/verify_payment.py verify --base https://<线上域名> [--wait 600]
      → 登录自测账号，主动对账（/api/billing/orders/{no}/sync，内含支付宝
        查单），核验 PAID 状态、金额、幂等（重复对账不复位）、自测单不发
@@ -46,7 +50,8 @@ RESULT_FILE = ROOT / "assets" / "payment_selftest_result.json"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 SELF_TEST_PLAN = "self_test"
-SELF_TEST_AMOUNT = 0.01
+SELF_TEST_AMOUNT = 1.00   # 不用 ¥0.01：微额是支付宝风控"疑似测试交易"的典型特征，
+                          # 自测单已被清零过两个付款账户（2026-12-01 实测）
 
 EXIT_OK = 0
 EXIT_PENDING = 2
@@ -229,7 +234,7 @@ async def cmd_verify(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
-    p_setup = sub.add_parser("setup", help="注册自测账号并下 ¥0.01 自测单")
+    p_setup = sub.add_parser("setup", help="注册自测账号并下 ¥1.00 自测单")
     p_setup.add_argument("--base", required=True, help="线上应用基础地址")
     p_verify = sub.add_parser("verify", help="对账核验自测单")
     p_verify.add_argument("--base", default="", help="线上应用基础地址（默认读状态文件）")
